@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Testnet Token Bridge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1220; --bg2:#0e1729; --card:#121d31; --card2:#16233b; --line:#243350;
+  --text:#eef3fb; --muted:#9db0cc; --accent:#2dd4bf; --accent-ink:#04211c;
+  --warn-bg:#3a2a08; --warn-line:#b45309; --warn-text:#fcd34d;
+  --bad:#f87171; --good:#34d399; --input:#0b1526;
+  --radius:18px;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#eef2f8; --bg2:#e4ebf5; --card:#ffffff; --card2:#f4f7fc; --line:#d3deee;
+    --text:#12203a; --muted:#54678a; --accent:#0d9488; --accent-ink:#ffffff;
+    --warn-bg:#fff7e0; --warn-line:#d97706; --warn-text:#92400e; --input:#f8fafd; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,var(--bg2),var(--bg) 340px);color:var(--text);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{min-height:44px;font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+a{color:var(--accent)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 48px}
+.banner{display:flex;gap:12px;align-items:flex-start;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-text);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.5}
+.banner strong{letter-spacing:.04em}
+.banner .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--warn-line);margin-top:6px}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:20px 0 6px}
+h1{font-size:clamp(24px,4.5vw,34px);margin:0;line-height:1.15;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:8px 0 0;font-size:15.5px;line-height:1.55;max-width:640px}
+.walletbox{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.btn{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:12px;padding:10px 18px;font-weight:700;font-size:15px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent}
+.btn.small{min-height:38px;padding:6px 12px;font-size:13.5px;border-radius:10px}
+.netbadge{font-size:13px;color:var(--muted)}
+.netbadge .bad{color:var(--bad);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-top:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.walletbox{align-items:flex-start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h2{font-size:17px;margin:0 0 4px}
+.card h3{font-size:15px;margin:22px 0 8px}
+.hint{color:var(--muted);font-size:13.5px;line-height:1.55}
+label.flabel{display:block;font-size:13px;font-weight:700;letter-spacing:.03em;color:var(--muted);margin:16px 0 7px;text-transform:uppercase}
+select,input[type=text],input[inputmode],textarea{width:100%;background:var(--input);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 13px;font-size:16px}
+textarea{font-family:"JetBrains Mono",monospace;font-size:12.5px;min-height:74px;resize:vertical}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.balerror{display:none;margin-top:10px;border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn-text);border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.balerror.show{display:block}
+.balerror .btn{margin-top:8px}
+.manual{display:none;margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:6px 14px 14px;background:var(--card2)}
+.manual.show{display:block}
+.manual h3{margin:8px 0 6px;font-size:15px}
+.manual ol{margin:10px 0;padding-left:20px;line-height:1.65;font-size:13.5px;color:var(--muted)}
+.manual ol b{color:var(--text)}
+a.btn{display:inline-block;text-decoration:none}
+.balerror details{margin-top:8px;border-top:none;padding-top:0}
+.balerror summary{min-height:32px;padding:4px 0;font-size:13px}
+.balerror .detail{font-size:12px;overflow-wrap:anywhere;opacity:.85}
+.route{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
+@media(max-width:520px){.route{grid-template-columns:1fr}.swapbtn{justify-self:center;transform:rotate(90deg)}}
+.swapbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--accent);font-size:19px;font-weight:800}
+.chainmeta{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+.amtrow{display:grid;grid-template-columns:1fr auto;gap:10px}
+.amtrow input{font-size:22px;font-weight:800;font-family:"JetBrains Mono",monospace}
+.balrow{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;margin-top:8px;font-size:13.5px;color:var(--muted)}
+.balrow b{color:var(--text)}
+.bigbtn{width:100%;padding:15px;font-size:16.5px;border-radius:14px;margin-top:20px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0 4px;padding:0;list-style:none}
+.steps li{border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);background:var(--card2)}
+.steps li .n{display:block;font-size:16px;margin-bottom:3px}
+.steps li.active{border-color:var(--accent);color:var(--text)}
+.steps li.done{border-color:var(--good);color:var(--good)}
+@media(max-width:520px){.steps{grid-template-columns:repeat(2,1fr)}}
+.status{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:14.5px;line-height:1.6;background:var(--card2);display:none;overflow-wrap:anywhere}
+.status.show{display:block}
+.status.err{border-color:var(--bad)}
+.status.ok{border-color:var(--good)}
+.confirm{display:none;margin-top:18px;border:2px solid var(--accent);border-radius:14px;padding:16px;background:var(--card2)}
+.confirm.show{display:block}
+.confirm h3{margin:0 0 10px;font-size:16px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:7px 14px;font-size:14px;line-height:1.5}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:520px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+.confirm .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.confirm .row .btn{flex:1;min-width:150px;padding:13px}
+.log{list-style:none;margin:14px 0 0;padding:0;font-size:13.5px;line-height:1.6}
+.log li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.log .t{color:var(--muted)}
+ul.tight{margin:8px 0;padding-left:19px;line-height:1.65;font-size:14px;color:var(--muted)}
+ul.tight b{color:var(--text)}
+details{border-top:1px solid var(--line);margin-top:16px;padding-top:6px}
+summary{cursor:pointer;font-weight:700;font-size:14.5px;padding:10px 0;min-height:44px}
+.addrlist{font-size:12.5px;line-height:1.9;overflow-wrap:anywhere}
+.picker{display:none;margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card2)}
+.picker.show{display:block}
+.picker .btn{display:block;width:100%;text-align:left;margin-top:8px}
+.resume .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.resume .row2{grid-template-columns:1fr}}
+footer{color:var(--muted);font-size:13px;line-height:1.6;margin-top:26px}
+.nowallet{display:none;margin-top:14px;border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn-text);border-radius:12px;padding:13px 15px;font-size:14px;line-height:1.6}
+.nowallet.show{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="banner" role="alert">
+    <span class="dot" aria-hidden="true"></span>
+    <div><strong>TESTNET ONLY — no real funds.</strong> This bridge moves testnet USDC only and refuses every mainnet.
+    Never connect a wallet that holds real assets; use a dedicated testnet wallet. This page will <strong>never</strong> ask for a private key or seed phrase — if anything does, close it.</div>
+  </div>
+
+  <div class="topbar">
+    <div>
+      <h1>Bridge testnet USDC between chains</h1>
+      <p class="sub">USDC only, via Circle's CCTP V2 burn-and-mint protocol (arbitrary tokens can't be bridged this way).
+      Your own wallet signs every step — nothing is custodied here and there is no server key.</p>
+    </div>
+    <div class="walletbox">
+      <button class="btn primary" id="connectBtn" type="button">Connect wallet</button>
+      <div class="netbadge" id="walletInfo">Not connected</div>
+    </div>
+  </div>
+
+  <div class="picker" id="walletPicker" aria-live="polite">
+    <strong>Choose a wallet</strong>
+    <div id="walletList"></div>
+  </div>
+  <div class="nowallet" id="noWallet">
+    <strong>No browser wallet found.</strong> In-app webviews usually can't inject a wallet. Open this page's published link
+    in a desktop/mobile browser with a wallet extension (e.g. MetaMask), or paste the link into your wallet app's built-in browser, then tap Connect.
+  </div>
+
+  <div class="grid">
+    <section class="card" aria-label="Bridge">
+      <h2>New transfer</h2>
+      <p class="hint">Standard CCTP transfer: no protocol fee, so you receive the full amount. Attestation waits for finality —
+      roughly 15–20 minutes from Ethereum Sepolia, usually faster from the L2 testnets and Arc.</p>
+
+      <div class="route">
+        <div>
+          <label class="flabel" for="srcChain">From</label>
+          <select id="srcChain"></select>
+          <div class="chainmeta" id="srcMeta"></div>
+        </div>
+        <button class="swapbtn" id="swapBtn" type="button" aria-label="Swap source and destination">⇄</button>
+        <div>
+          <label class="flabel" for="dstChain">To</label>
+          <select id="dstChain"></select>
+          <div class="chainmeta" id="dstMeta"></div>
+        </div>
+      </div>
+
+      <label class="flabel" for="amount">Amount (USDC)</label>
+      <div class="amtrow">
+        <input id="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.00" aria-describedby="balInfo">
+        <button class="btn" id="maxBtn" type="button">Max</button>
+      </div>
+      <div class="balrow" id="balInfo">
+        <span>Source balance: <b id="srcBal">—</b></span>
+        <span>Destination balance: <b id="dstBal">—</b></span>
+        <button class="btn small ghost" id="refreshBal" type="button">Retry balances</button>
+      </div>
+      <div class="balerror" id="balError" aria-live="polite"></div>
+      <p class="hint">Your source balance loads through your wallet: connecting, changing <b>From</b>, or swapping
+      switches your wallet to that testnet automatically (nothing is signed by switching). The destination balance
+      loads when your wallet switches there for the mint — it's display-only and never blocks bridging.</p>
+
+      <label class="flabel" for="recipient">Recipient on destination (optional)</label>
+      <input id="recipient" type="text" autocomplete="off" spellcheck="false" placeholder="Leave empty to receive at your connected address" class="mono" style="font-size:14px">
+      <p class="hint">Double-check this address — a burn is irreversible and mints exactly here.</p>
+
+      <button class="btn primary bigbtn" id="reviewBtn" type="button">Review transfer</button>
+
+      <div class="confirm" id="confirmPanel" aria-live="polite">
+        <h3>Confirm before signing</h3>
+        <dl class="kv" id="confirmKv"></dl>
+        <p class="hint" style="margin-top:12px">Your wallet will ask you to sign, in order: an exact-amount USDC approval
+        (only if needed), then the burn. After Circle attests, you'll switch to the destination chain and sign the mint —
+        you need a little gas token on <b>both</b> chains (on Arc, gas is USDC itself).</p>
+        <div class="row">
+          <button class="btn" id="cancelConfirm" type="button">Back</button>
+          <button class="btn primary" id="confirmBtn" type="button">Confirm &amp; sign in wallet</button>
+        </div>
+      </div>
+
+      <ol class="steps" id="steps">
+        <li data-step="approve"><span class="n">1</span>Approve</li>
+        <li data-step="burn"><span class="n">2</span>Burn</li>
+        <li data-step="attest"><span class="n">3</span>Attestation</li>
+        <li data-step="mint"><span class="n">4</span>Mint</li>
+      </ol>
+
+      <div class="status" id="status" aria-live="polite"></div>
+
+      <button class="btn primary bigbtn" id="mintBtn" type="button" style="display:none">Mint on destination chain</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn small" id="checkAttestBtn" type="button" style="display:none">Check attestation now</button>
+        <button class="btn small ghost" id="resetBtn" type="button" style="display:none">Reset / start over</button>
+      </div>
+
+      <div class="manual" id="manualAttest">
+        <h3>Circle attestation</h3>
+        <p class="hint">This page checks Circle automatically. If this browser can't reach Circle, finish it
+        manually instead — your burn is safe either way:</p>
+        <p style="margin:12px 0"><a class="btn primary" id="irisLink" href="https://iris-api-sandbox.circle.com" target="_blank" rel="noopener noreferrer">Open Circle attestation</a></p>
+        <ol>
+          <li><b>Open the link above</b> — it opens Circle's attestation response for your burn in a new tab.</li>
+          <li><b>Wait until it shows <span class="mono">"status":"complete"</span></b> (from Ethereum Sepolia this can
+          take ~15–20 minutes; refresh that tab to check again).</li>
+          <li><b>Copy the whole page text.</b></li>
+          <li><b>Paste it in the box below.</b> It's checked automatically against your burn's chains, recipient and
+          amount before Mint is enabled — a wrong or tampered attestation simply won't mint.</li>
+        </ol>
+        <label class="flabel" for="manualJson">Paste Circle attestation here</label>
+        <textarea id="manualJson" autocomplete="off" spellcheck="false" placeholder='{"messages":[{"message":"0x…","attestation":"0x…","status":"complete"}]}'></textarea>
+        <label class="flabel" for="manualAtt">Attestation hex (only if you pasted message hex above)</label>
+        <textarea id="manualAtt" autocomplete="off" spellcheck="false" placeholder="0x…"></textarea>
+        <button class="btn small" id="manualUseBtn" type="button" style="margin-top:10px">Use pasted attestation</button>
+      </div>
+
+      <ul class="log" id="txLog"></ul>
+    </section>
+
+    <aside>
+      <section class="card" aria-label="Security">
+        <h2>How this stays safe</h2>
+        <ul class="tight">
+          <li><b>Non-custodial.</b> Unlike the reference repo — which warns it can't be deployed because it needs a server-side private key — this page has no backend and no key. Your wallet signs everything.</li>
+          <li><b>Testnet allowlist.</b> Only the five testnets below can ever be selected; the chain ID is re-checked immediately before every signature, so a mainnet can never be signed on.</li>
+          <li><b>Exact approval.</b> The USDC approval is for precisely the amount you bridge — never unlimited.</li>
+          <li><b>Pinned contracts.</b> Circle's CCTP V2 contracts are hard-coded; no address is ever taken from input or the URL.</li>
+          <li><b>Nothing secret stored.</b> Only a pending burn's public details (tx hash, chains, amount, recipient) are kept in this browser so a reload can resume the mint.</li>
+        </ul>
+        <h3>Need testnet USDC?</h3>
+        <p class="hint">Get free testnet USDC from the <a href="https://faucet.circle.com" target="_blank" rel="noopener noreferrer">Circle faucet</a>,
+        and testnet gas (Sepolia ETH etc.) from each network's faucet. On Arc Testnet, USDC is also the gas token.</p>
+        <button class="btn small" id="addArcBtn" type="button">Add Arc Testnet to wallet</button>
+
+        <details>
+          <summary>Pinned contract addresses (verify them)</summary>
+          <p class="hint">Same CCTP V2 contracts on all five testnets:</p>
+          <div class="addrlist mono" id="contractList"></div>
+          <p class="hint" style="margin-top:8px">USDC token per chain:</p>
+          <div class="addrlist mono" id="usdcList"></div>
+        </details>
+      </section>
+
+      <section class="card resume" style="margin-top:18px" aria-label="Resume a transfer">
+        <h2>Resume a transfer</h2>
+        <p class="hint">Already burned but didn't mint (closed the tab, switched device)? Paste the burn transaction hash to fetch Circle's attestation and finish the mint. Anyone can relay a mint — the USDC still goes to the original recipient.</p>
+        <label class="flabel" for="resumeHash">Burn transaction hash</label>
+        <input id="resumeHash" type="text" class="mono" style="font-size:13.5px" autocomplete="off" spellcheck="false" placeholder="0x… (64 hex characters)">
+        <div class="row2">
+          <div><label class="flabel" for="resumeSrc">Burned on</label><select id="resumeSrc"></select></div>
+          <div><label class="flabel" for="resumeDst">Mint on</label><select id="resumeDst"></select></div>
+        </div>
+        <button class="btn bigbtn" id="resumeBtn" type="button" style="margin-top:16px">Resume &amp; check attestation</button>
+      </section>
+    </aside>
+  </div>
+
+  <footer>
+    Built as a client-only alternative to
+    <a href="https://github.com/marekma65/arc-bridge-ui" target="_blank" rel="noopener noreferrer">marekma65/arc-bridge-ui</a>:
+    same CCTP route, but your wallet holds the keys. Standard transfer (finality threshold 2000, max fee 0) — no fast-transfer fees are ever charged silently.
+    If a mint says the message was already claimed, the USDC has already arrived; check the recipient balance on the destination explorer before trying again.
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------ *
+ * Testnet USDC bridge — Circle CCTP V2, fully client-side.
+ * No private key / seed / server signer exists anywhere in this page.
+ * Contract + token addresses are pinned constants (verified against
+ * Circle / Arc docs); nothing is read from URL params or user input.
+ * ABI encoding is hand-rolled (no third-party JS supply chain):
+ *   balanceOf(address)                                   0x70a08231
+ *   allowance(address,address)                           0xdd62ed3e
+ *   approve(address,uint256)                             0x095ea7b3
+ *   depositForBurn(uint256,uint32,bytes32,address,
+ *                  bytes32,uint256,uint32)               0x8e0250ee
+ *   receiveMessage(bytes,bytes)                          0x57ecfd28
+ * Static args are left-padded to 32 bytes; dynamic bytes args use
+ * head offsets + length + right-padded data, per the ABI spec.
+ * ------------------------------------------------------------------ */
+var TOKEN_MESSENGER = "0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA";
+var MESSAGE_TRANSMITTER = "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275";
+var IRIS = "https://iris-api-sandbox.circle.com";
+var SEL = { balanceOf:"0x70a08231", allowance:"0xdd62ed3e", approve:"0x095ea7b3",
+            depositForBurn:"0x8e0250ee", receiveMessage:"0x57ecfd28" };
+var ZERO_ADDR = "0x0000000000000000000000000000000000000000";
+var STORE_KEY = "cctp-testnet-pending-v1";
+
+var CHAINS = [
+  { key:"arc", name:"Arc Testnet", chainId:5042002, hex:"0x4cef52", domain:26,
+    usdc:"0x3600000000000000000000000000000000000000", rpcs:["https://rpc.testnet.arc.io","https://arc-testnet.drpc.org"],
+    explorer:"https://explorer.testnet.arc.io", native:{name:"USDC",symbol:"USDC",decimals:18}, gasNote:"gas paid in USDC" },
+  { key:"eth", name:"Ethereum Sepolia", chainId:11155111, hex:"0xaa36a7", domain:0,
+    usdc:"0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", rpcs:["https://ethereum-sepolia-rpc.publicnode.com","https://sepolia.gateway.tenderly.co"],
+    explorer:"https://sepolia.etherscan.io", native:{name:"Sepolia Ether",symbol:"ETH",decimals:18}, gasNote:"gas paid in Sepolia ETH" },
+  { key:"op", name:"OP Sepolia", chainId:11155420, hex:"0xaa37dc", domain:2,
+    usdc:"0x5fd84259d66Cd46123540766Be93DFE6D43130D7", rpcs:["https://sepolia.optimism.io","https://optimism-sepolia-rpc.publicnode.com"],
+    explorer:"https://sepolia-optimism.etherscan.io", native:{name:"Sepolia Ether",symbol:"ETH",decimals:18}, gasNote:"gas paid in Sepolia ETH" },
+  { key:"arb", name:"Arbitrum Sepolia", chainId:421614, hex:"0x66eee", domain:3,
+    usdc:"0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d", rpcs:["https://sepolia-rollup.arbitrum.io/rpc","https://arbitrum-sepolia-rpc.publicnode.com"],
+    explorer:"https://sepolia.arbiscan.io", native:{name:"Sepolia Ether",symbol:"ETH",decimals:18}, gasNote:"gas paid in Sepolia ETH" },
+  { key:"base", name:"Base Sepolia", chainId:84532, hex:"0x14a34", domain:6,
+    usdc:"0x036CbD53842c5426634e7929541eC2318f3dCF7e", rpcs:["https://base-sepolia-rpc.publicnode.com","https://sepolia.base.org","https://base-sepolia.gateway.tenderly.co"],
+    explorer:"https://sepolia.basescan.org", native:{name:"Sepolia Ether",symbol:"ETH",decimals:18}, gasNote:"gas paid in Sepolia ETH" }
+];
+function chainByKey(k){ for (var i=0;i<CHAINS.length;i++) if (CHAINS[i].key===k) return CHAINS[i]; return null; }
+function chainById(id){ for (var i=0;i<CHAINS.length;i++) if (CHAINS[i].chainId===id) return CHAINS[i]; return null; }
+
+/* ---------- tiny DOM helpers (textContent only: no untrusted innerHTML) ---------- */
+function $(id){ return document.getElementById(id); }
+function el(tag, text, cls){ var n=document.createElement(tag); if (text!=null) n.textContent=text; if (cls) n.className=cls; return n; }
+function shortAddr(a){ return a.slice(0,6)+"…"+a.slice(-4); }
+function isAddress(a){ return /^0x[0-9a-fA-F]{40}$/.test(a||""); }
+function isTxHash(h){ return /^0x[0-9a-fA-F]{64}$/.test(h||""); }
+function isHex(h){ return /^0x([0-9a-fA-F]{2})+$/.test(h||""); }
+
+/* ---------- amount parsing: strict, BigInt base units, no floats ---------- */
+function parseAmount(s){
+  s = (s||"").trim();
+  if (!/^(0|[1-9][0-9]*)(\.[0-9]{1,6})?$/.test(s)) return null;
+  var parts = s.split("."), whole = parts[0], frac = (parts[1]||"").padEnd(6,"0");
+  var raw = BigInt(whole)*1000000n + BigInt(frac||"0");
+  return raw > 0n ? raw : null;
+}
+function formatUnits(raw){
+  var whole = raw/1000000n, frac = (raw%1000000n).toString().padStart(6,"0").replace(/0+$/,"");
+  return whole.toString() + (frac ? "."+frac : "");
+}
+
+/* ---------- ABI encoding ---------- */
+function pad32(hexNoPrefix){ return hexNoPrefix.padStart(64,"0"); }
+function encUint(v){ return pad32(BigInt(v).toString(16)); }
+function encAddr(a){ return pad32(a.slice(2).toLowerCase()); }
+function encBytes32FromAddr(a){ return pad32(a.slice(2).toLowerCase()); }
+function encDynamicBytes(hex){ /* returns length word + right-padded data */
+  var data = hex.slice(2).toLowerCase(), byteLen = data.length/2;
+  var padded = data.padEnd(Math.ceil(byteLen/32)*64, "0");
+  return encUint(byteLen) + padded;
+}
+function encodeReceiveMessage(message, attestation){
+  var a = encDynamicBytes(message), b = encDynamicBytes(attestation);
+  var offA = 64, offB = 64 + a.length/2;
+  return SEL.receiveMessage + encUint(offA) + encUint(offB) + a + b;
+}
+
+/* ---------- state ---------- */
+var provider = null, account = null, walletChainId = null, wallets = [], listenersOn = null;
+var busy = false, pending = null, attestation = null, pollTimer = null, pollCount = 0, pollDelay = 10000, pollNetErrors = 0;
+var srcBalance = null, reviewed = null, resetArmed = false;
+var knownBalances = {}, switchNeededFor = null, autoSwitching = false,
+    autoSwitchQueued = false, sourcePromptSuppressed = false;
+
+/* ---------- status / log ---------- */
+function setStatus(msg, kind){
+  var s = $("status"); s.textContent = msg || "";
+  s.className = "status" + (msg ? " show" : "") + (kind ? " "+kind : "");
+}
+function logTx(label, chain, hash){
+  var li = el("li");
+  li.appendChild(el("span", label+" on "+chain.name+": ", "t"));
+  var a = el("a", shortAddr(hash), "mono");
+  a.href = chain.explorer + "/tx/" + hash; a.target = "_blank"; a.rel = "noopener noreferrer";
+  li.appendChild(a);
+  $("txLog").prepend(li);
+}
+function setStep(name, state){ /* state: active|done|"" */
+  var items = $("steps").children;
+  for (var i=0;i<items.length;i++) if (items[i].getAttribute("data-step")===name) items[i].className = state;
+}
+function resetSteps(){ ["approve","burn","attest","mint"].forEach(function(s){ setStep(s,""); }); }
+function friendlyError(e){
+  var code = e && e.code, msg = (e && (e.message||e.toString())) || "Something went wrong.";
+  if (code === 4001 || /user rejected|denied/i.test(msg)) return "Cancelled in your wallet — nothing was sent.";
+  if (code === -32002) return "Your wallet already has a pending request — open it and finish or dismiss that first.";
+  if (/insufficient funds/i.test(msg)) return "Insufficient funds for gas on this chain. Top up the testnet gas token and try again.";
+  if (/already.*(claimed|used|received)|nonce.*used/i.test(msg)) return "This transfer looks already claimed — the USDC may already be in the recipient's wallet. Check the destination explorer before retrying.";
+  return msg.length > 300 ? msg.slice(0,300)+"…" : msg;
+}
+
+/* ---------- chain reads: wallet provider first, public RPC fallback ----------
+ * Direct browser fetch to a public RPC can be blocked (iframe CSP/connect-src,
+ * wallet-webview networking, CORS) even when the endpoint itself is healthy —
+ * that made both balances read "unavailable (RPC)" after a successful wallet
+ * connect. So every read has two independent paths:
+ *  (a) eth_call through the connected wallet, whenever the wallet is on the
+ *      chain being read (chain re-checked before AND after the call);
+ *  (b) public-RPC fetch across several endpoints per chain, each endpoint's
+ *      eth_chainId verified against the expected chain before its answer is
+ *      trusted, with a per-request timeout and one full retry pass.
+ * Reads resolve to {value, via} so the UI can say how a number was obtained,
+ * and failures carry the real reasons instead of a bare "unavailable". */
+function hostOf(url){ try { return new URL(url).host; } catch(e){ return url; } }
+function errText(e){
+  var m = (e && (e.message || e.toString())) || "unknown error";
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return "network request blocked or unreachable (browser/CSP/CORS)";
+  if (/abort/i.test(m)) return "timed out";
+  return m.length > 320 ? m.slice(0,320)+"…" : m;
+}
+function rpcOnce(url, method, params){
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 12000) : null;
+  function done(){ if (timer) clearTimeout(timer); }
+  return fetch(url, { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({jsonrpc:"2.0", id:1, method:method, params:params}),
+      signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r){ done(); if (!r.ok) throw new Error("HTTP "+r.status); return r.json(); },
+          function(e){ done(); throw e; })
+    .then(function(j){
+      if (!j || typeof j !== "object") throw new Error("malformed JSON-RPC response");
+      if (j.error) throw new Error((j.error && j.error.message) || "RPC error");
+      return j.result;
+    });
+}
+var verifiedRpc = {}; /* url -> chainId it proved via eth_chainId */
+function rpcVia(chain, url, method, params){
+  if (method === "eth_chainId" || verifiedRpc[url] === chain.chainId)
+    return rpcOnce(url, method, params);
+  return rpcOnce(url, "eth_chainId", []).then(function(hex){
+    var id = parseInt(hex, 16);
+    if (id !== chain.chainId)
+      throw new Error("endpoint reports chain "+id+", expected "+chain.chainId+" — answer not trusted");
+    verifiedRpc[url] = id;
+    return rpcOnce(url, method, params);
+  });
+}
+function rpc(chain, method, params){
+  var errors = [];
+  function attempt(urls){
+    if (!urls.length) return Promise.reject(new Error(errors.join("; ") || "no RPC endpoints"));
+    return rpcVia(chain, urls[0], method, params).catch(function(e){
+      errors.push(hostOf(urls[0])+": "+errText(e));
+      return attempt(urls.slice(1));
+    });
+  }
+  return attempt(chain.rpcs).catch(function(firstErr){
+    /* one retry pass after a short pause (transient network / rate limit) */
+    return new Promise(function(res){ setTimeout(res, 900); }).then(function(){
+      errors = [];
+      return attempt(chain.rpcs);
+    });
+  });
+}
+function providerEthCall(chain, to, data){
+  if (!provider || !account) return Promise.reject(new Error("wallet not connected"));
+  return provider.request({method:"eth_chainId"}).then(function(hex){
+    walletChainId = parseInt(hex, 16);
+    if (walletChainId !== chain.chainId)
+      throw new Error("wallet is on chain "+walletChainId+", not "+chain.name);
+    return provider.request({method:"eth_call", params:[{to:to, data:data}, "latest"]});
+  }).then(function(res){
+    /* discard the answer if the wallet switched chains mid-call */
+    return provider.request({method:"eth_chainId"}).then(function(hex){
+      walletChainId = parseInt(hex, 16); updateWalletUI();
+      if (walletChainId !== chain.chainId)
+        throw new Error("wallet switched chains during the read — answer discarded");
+      return res;
+    });
+  });
+}
+function chainRead(chain, to, data, what){
+  var walletErr = null;
+  var viaWallet = (provider && account)
+    ? providerEthCall(chain, to, data).then(function(res){ return {res:res, via:"wallet"}; })
+        .catch(function(e){
+          /* wallet simply being on another chain is not a read failure */
+          if (!/wallet is on chain/.test((e && e.message) || "")) walletErr = e;
+          return null;
+        })
+    : Promise.resolve(null);
+  return viaWallet.then(function(got){
+    if (got) return got;
+    return rpc(chain, "eth_call", [{to:to, data:data}, "latest"])
+      .then(function(res){ return {res:res, via:"public RPC"}; })
+      .catch(function(e){
+        var err = new Error("Could not read "+what+" on "+chain.name+".");
+        err.detail = (walletErr ? "Wallet read failed ("+errText(walletErr)+"). " : "") +
+          "Public RPC failed ("+errText(e)+").";
+        throw err;
+      });
+  }).then(function(got){
+    if (!isHex(got.res)) throw new Error("Bad "+what+" response from "+chain.name+" via "+got.via+".");
+    return { value: BigInt(got.res), via: got.via };
+  });
+}
+function readBalance(chain, who){
+  return chainRead(chain, chain.usdc, SEL.balanceOf+encAddr(who), "USDC balance");
+}
+function readAllowance(chain, owner){
+  return chainRead(chain, chain.usdc, SEL.allowance+encAddr(owner)+encAddr(TOKEN_MESSENGER), "USDC allowance");
+}
+function readReceipt(chain, hash){
+  var viaWallet = (provider && account && walletChainId === chain.chainId)
+    ? provider.request({method:"eth_getTransactionReceipt", params:[hash]})
+        .then(function(r){ return r || null; }).catch(function(){ return null; })
+    : Promise.resolve(null);
+  return viaWallet.then(function(r){
+    if (r) return r;
+    return rpc(chain, "eth_getTransactionReceipt", [hash]);
+  });
+}
+function waitReceipt(chain, hash){
+  var tries = 0;
+  return new Promise(function(resolve, reject){
+    (function check(){
+      tries++;
+      readReceipt(chain, hash).then(function(rcpt){
+        if (rcpt && rcpt.status === "0x1") return resolve(rcpt);
+        if (rcpt && rcpt.status === "0x0") return reject(new Error("Transaction reverted on "+chain.name+". Check it on the explorer — do not resubmit blindly."));
+        if (tries > 100) return reject(new Error("Still no receipt after ~5 minutes. Check the explorer; your transfer details are saved so you can resume."));
+        setTimeout(check, 3000);
+      }).catch(function(){ if (tries > 100) reject(new Error("Could not confirm on "+chain.name+" via wallet or public RPC. Check the explorer.")); else setTimeout(check, 4000); });
+    })();
+  });
+}
+
+/* ---------- wallet discovery (EIP-6963 + fallback) ---------- */
+window.addEventListener("eip6963:announceProvider", function(ev){
+  var d = ev.detail; if (!d || !d.provider || !d.info) return;
+  for (var i=0;i<wallets.length;i++) if (wallets[i].info.uuid === d.info.uuid) return;
+  wallets.push(d);
+});
+window.dispatchEvent(new Event("eip6963:requestProvider"));
+
+function attachListeners(p){
+  if (listenersOn === p || !p.on) return; listenersOn = p;
+  p.on("accountsChanged", function(accs){
+    if (!accs || !accs.length || !isAddress(accs[0])){ account = null; }
+    else if (!account || accs[0].toLowerCase() !== account.toLowerCase()){ account = accs[0]; }
+    reviewed = null; $("confirmPanel").className = "confirm"; sourcePromptSuppressed = false;
+    updateWalletUI(); refreshBalances();
+  });
+  p.on("chainChanged", function(hex){
+    walletChainId = parseInt(hex, 16); sourcePromptSuppressed = false;
+    updateWalletUI(); refreshBalances();
+  });
+}
+function connectWith(p){
+  provider = p; attachListeners(p);
+  return p.request({method:"eth_requestAccounts"}).then(function(accs){
+    if (!accs || !isAddress(accs[0])) throw new Error("Wallet returned no valid account.");
+    account = accs[0];
+    return p.request({method:"eth_chainId"});
+  }).then(function(hex){
+    walletChainId = parseInt(hex, 16);
+    $("walletPicker").className = "picker"; $("noWallet").className = "nowallet";
+    sourcePromptSuppressed = false; switchNeededFor = null;
+    updateWalletUI();
+    /* Balance must load right after connecting: if the wallet isn't on the
+       selected source chain, switch it there (testnet allowlist only) and
+       read through the wallet — direct RPC fetch may be blocked here. */
+    if (walletChainId === srcChain().chainId){
+      setStatus("Connected. Pick a route and amount, then Review transfer.", "ok");
+      refreshBalances();
+    } else {
+      maybeAutoSwitchToSource();
+    }
+  }).catch(function(e){ setStatus(friendlyError(e), "err"); });
+}
+function updateWalletUI(){
+  var btn = $("connectBtn"), info = $("walletInfo");
+  if (account){
+    btn.textContent = shortAddr(account) + " · Disconnect";
+    var c = chainById(walletChainId);
+    info.textContent = "";
+    if (c) info.textContent = c.name + " (chain " + c.chainId + ")";
+    else { var s = el("span", "Unsupported network (chain "+walletChainId+") — testnet switch required", "bad"); info.appendChild(s); }
+  } else {
+    btn.textContent = "Connect wallet";
+    info.textContent = "Not connected";
+  }
+  $("recipient").placeholder = account
+    ? "Leave empty to receive at " + shortAddr(account)
+    : "Leave empty to receive at your connected address";
+}
+$("connectBtn").addEventListener("click", function(){
+  if (account){ account = null; reviewed = null; switchNeededFor = null; sourcePromptSuppressed = false; $("confirmPanel").className="confirm"; updateWalletUI(); refreshBalances(); setStatus("Disconnected from this page. (Your wallet itself stays unlocked — disconnect there too if you wish.)"); return; }
+  if (wallets.length > 1){
+    var list = $("walletList"); list.textContent = "";
+    wallets.forEach(function(w){
+      var b = el("button", (w.info && w.info.name) || "Browser wallet", "btn"); b.type = "button";
+      b.addEventListener("click", function(){ connectWith(w.provider); });
+      list.appendChild(b);
+    });
+    $("walletPicker").className = "picker show"; return;
+  }
+  var p = wallets.length === 1 ? wallets[0].provider : window.ethereum;
+  if (!p){ $("noWallet").className = "nowallet show"; setStatus("No injected wallet detected in this browser/webview.", "err"); return; }
+  connectWith(p);
+});
+
+/* ---------- chain selectors ---------- */
+function fillSelect(sel, selectedKey){
+  sel.textContent = "";
+  CHAINS.forEach(function(c){
+    var o = el("option", c.name); o.value = c.key; if (c.key === selectedKey) o.selected = true; sel.appendChild(o);
+  });
+}
+fillSelect($("srcChain"), "eth"); fillSelect($("dstChain"), "arc");
+fillSelect($("resumeSrc"), "eth"); fillSelect($("resumeDst"), "arc");
+function srcChain(){ return chainByKey($("srcChain").value); }
+function dstChain(){ return chainByKey($("dstChain").value); }
+function chainMetaText(c){ return "Chain ID "+c.chainId+" · CCTP domain "+c.domain+" · "+c.gasNote; }
+function syncRoute(changed, userRouteChange){
+  var prevSrc = $("srcChain").value;
+  if ($("srcChain").value === $("dstChain").value){
+    var other = changed === "src" ? $("dstChain") : $("srcChain");
+    for (var i=0;i<CHAINS.length;i++) if (CHAINS[i].key !== $("srcChain").value && CHAINS[i].key !== $("dstChain").value){ other.value = CHAINS[i].key; break; }
+    if (other.value === (changed==="src" ? $("srcChain").value : $("dstChain").value)) other.value = CHAINS[0].key === other.value ? CHAINS[1].key : CHAINS[0].key;
+  }
+  $("srcMeta").textContent = chainMetaText(srcChain());
+  $("dstMeta").textContent = chainMetaText(dstChain());
+  reviewed = null; $("confirmPanel").className = "confirm";
+  if (userRouteChange) sourcePromptSuppressed = false;
+  /* Auto-switch when the user picks a new source (From selector or Swap, or
+     a To change that forced the source to move) — never during a pending
+     transfer, where the destination chain takes precedence. */
+  var sourceMoved = $("srcChain").value !== prevSrc;
+  if (userRouteChange && account && !busy && !pending && (changed !== "dst" || sourceMoved))
+    maybeAutoSwitchToSource();
+  else
+    refreshBalances();
+}
+$("srcChain").addEventListener("change", function(){ syncRoute("src", true); });
+$("dstChain").addEventListener("change", function(){ syncRoute("dst", true); });
+$("swapBtn").addEventListener("click", function(){
+  if (busy || pending) return;
+  var a = $("srcChain").value; $("srcChain").value = $("dstChain").value; $("dstChain").value = a; syncRoute("src", true);
+});
+
+/* ---------- balances ----------
+ * The source balance is read through the wallet, so the wallet must be on
+ * the source chain: connecting, changing From, or swapping auto-switches it
+ * there (one request per trigger; a rejection shows a Switch button instead
+ * of re-prompting). The destination balance is display-only — it loads when
+ * the wallet is on that chain (e.g. for the mint) or shows the last known
+ * value; it never raises an RPC error and never blocks bridging. Direct
+ * public-RPC fetch is only a fallback when the wallet read itself fails,
+ * because this browser may block those requests entirely. */
+function balanceKey(chain, who){ return (who || "").toLowerCase() + "|" + chain.key; }
+function rememberBalance(chain, who, r){ knownBalances[balanceKey(chain, who)] = {value:r.value, via:r.via}; }
+function knownBalance(chain, who){ return knownBalances[balanceKey(chain, who)] || null; }
+function forgetBalance(chain, who){ delete knownBalances[balanceKey(chain, who)]; }
+function currentChainLabel(){
+  var c = chainById(walletChainId);
+  return c ? c.name : (walletChainId ? "chain " + walletChainId : "another network");
+}
+function showBalError(msg, detail, action){
+  var box = $("balError");
+  box.textContent = "";
+  if (!msg){ box.className = "balerror"; return; }
+  box.appendChild(el("div", msg));
+  if (detail){
+    var det = el("details");
+    det.appendChild(el("summary", "Technical details"));
+    det.appendChild(el("div", detail, "detail mono"));
+    box.appendChild(det);
+  }
+  var b = el("button", action ? action.label : "Retry balances",
+             "btn small" + (action && action.primary ? " primary" : ""));
+  b.type = "button";
+  b.addEventListener("click", action ? action.handler : retryBalances);
+  box.appendChild(b);
+  box.className = "balerror show";
+}
+function showSwitchPrompt(chain){
+  switchNeededFor = chain.key;
+  showBalError("Your wallet is on " + currentChainLabel() + ", so your " + chain.name +
+    " balance can't load yet. Switch your wallet to " + chain.name + " to load it — switching signs nothing.",
+    null,
+    { label: "Switch to " + chain.name + " to load balance", primary: true,
+      handler: function(){ maybeAutoSwitchToSource(); } });
+}
+function retryBalances(){
+  /* An explicit Retry click may switch the wallet; automatic refreshes may not. */
+  if (account && !busy && !pending && walletChainId !== srcChain().chainId){
+    sourcePromptSuppressed = false;
+    maybeAutoSwitchToSource();
+  } else refreshBalances();
+}
+function refreshDestinationBalance(d, who){
+  var known = knownBalance(d, who);
+  if (walletChainId === d.chainId){
+    $("dstBal").textContent = "loading…";
+    readBalance(d, who).then(function(r){
+      if (account === who && dstChain() === d){
+        rememberBalance(d, who, r);
+        $("dstBal").textContent = formatUnits(r.value) + " USDC (via " + r.via + ")";
+      }
+    }).catch(function(){
+      if (account === who && dstChain() === d)
+        $("dstBal").textContent = known ? formatUnits(known.value) + " USDC (last known)"
+                                         : "loads when your wallet switches there for mint";
+    });
+  } else {
+    $("dstBal").textContent = known ? formatUnits(known.value) + " USDC (last known)"
+                                     : "loads when your wallet switches there for mint";
+  }
+}
+function refreshBalances(){
+  if (!account){
+    $("srcBal").textContent = "—"; $("dstBal").textContent = "—";
+    srcBalance = null; switchNeededFor = null; showBalError(null); return;
+  }
+  var s = srcChain(), d = dstChain(), who = account;
+  refreshDestinationBalance(d, who);
+  if (autoSwitching){
+    $("srcBal").textContent = "switching wallet to " + s.name + "…";
+    showBalError(null); return;
+  }
+  if (walletChainId !== s.chainId){
+    var known = knownBalance(s, who);
+    srcBalance = known ? known.value : null;
+    $("srcBal").textContent = known ? formatUnits(known.value) + " USDC (last known)"
+                                    : (busy || pending ? "—" : "switch wallet to load");
+    /* No switch prompt while a transfer is in flight (destination chain
+       takes precedence) or right after a mint on the destination. */
+    if (busy || pending || sourcePromptSuppressed) showBalError(null);
+    else showSwitchPrompt(s);
+    return;
+  }
+  switchNeededFor = null;
+  $("srcBal").textContent = "loading…";
+  readBalance(s, who).then(function(r){
+    if (account === who && srcChain() === s){
+      srcBalance = r.value; rememberBalance(s, who, r);
+      $("srcBal").textContent = formatUnits(r.value) + " USDC (via " + r.via + ")";
+      showBalError(null);
+    }
+  }).catch(function(e){
+    if (account === who && srcChain() === s){
+      srcBalance = null; /* unknown — never presented as 0 */
+      $("srcBal").textContent = "couldn't load";
+      showBalError("Couldn't load your USDC balance on " + s.name +
+        ". Your funds are unaffected — tap Retry.", e.detail || errText(e));
+    }
+  });
+}
+$("refreshBal").addEventListener("click", retryBalances);
+/* One switch request per connect / source-selection change. If the user
+   rejects it (4001) we stop auto-prompting and leave a Switch button;
+   only an explicit click (button, Retry, Review, Max) asks again. */
+function maybeAutoSwitchToSource(){
+  if (!account || !provider || busy || pending){ refreshBalances(); return Promise.resolve(false); }
+  if (autoSwitching){ autoSwitchQueued = true; return Promise.resolve(false); }
+  var s = srcChain(), who = account;
+  autoSwitching = true; sourcePromptSuppressed = false;
+  $("srcBal").textContent = "switching wallet to " + s.name + "…";
+  showBalError(null);
+  return provider.request({method:"eth_chainId"}).then(function(hex){
+    walletChainId = parseInt(hex, 16); updateWalletUI();
+    if (walletChainId === s.chainId) return false;
+    setStatus("Switching your wallet to " + s.name + " to load your USDC balance…");
+    return ensureChain(s).then(function(){ return true; });
+  }).then(function(switched){
+    autoSwitching = false;
+    if (account !== who){ refreshBalances(); return false; }
+    switchNeededFor = null;
+    if (switched) setStatus("Wallet switched to " + s.name + " — loading your balance.", "ok");
+    refreshBalances();
+    return maybeQueuedAutoSwitch(s.key);
+  }).catch(function(e){
+    autoSwitching = false;
+    if (account !== who){ refreshBalances(); return false; }
+    updateWalletUI();
+    refreshDestinationBalance(dstChain(), who);
+    var known = knownBalance(s, who);
+    srcBalance = known ? known.value : null;
+    $("srcBal").textContent = known ? formatUnits(known.value) + " USDC (last known)" : "switch wallet to load";
+    if (srcChain() === s && !busy && !pending) showSwitchPrompt(s); else showBalError(null);
+    if (e && e.code === 4001)
+      setStatus("No problem — your wallet stayed on " + currentChainLabel() + ". Tap \u201CSwitch to " + s.name +
+        " to load balance\u201D when you're ready. Nothing was signed.", "err");
+    else
+      setStatus("Couldn't switch your wallet to " + s.name + " automatically. Tap \u201CSwitch to " + s.name +
+        " to load balance\u201D to try again. Nothing was signed.", "err");
+    return maybeQueuedAutoSwitch(s.key);
+  });
+}
+function maybeQueuedAutoSwitch(attemptedKey){
+  if (!autoSwitchQueued) return false;
+  autoSwitchQueued = false;
+  /* Source changed again mid-switch: one request for the new source.
+     Same source as the rejected attempt: do not re-prompt. */
+  if (account && !busy && !pending && srcChain().key !== attemptedKey &&
+      walletChainId !== srcChain().chainId)
+    return maybeAutoSwitchToSource();
+  refreshBalances();
+  return false;
+}
+/* Read the source balance, switching the wallet to the source chain and
+ * reading through the wallet itself if the first attempt fails. */
+function readSourceBalanceWithSwitch(s){
+  return readBalance(s, account).catch(function(firstErr){
+    setStatus("Balance didn't load yet. Switching your wallet to " + s.name + " to read it through the wallet…");
+    return ensureChain(s).then(function(){ return readBalance(s, account); });
+  });
+}
+$("maxBtn").addEventListener("click", function(){
+  if (!account){ setStatus("Connect your wallet first so I can read your balance.", "err"); return; }
+  var s = srcChain(), who = account;
+  readSourceBalanceWithSwitch(s).then(function(r){
+    srcBalance = r.value; rememberBalance(s, who, r);
+    $("srcBal").textContent = formatUnits(r.value) + " USDC (via " + r.via + ")"; showBalError(null);
+    var usable = r.value;
+    if (s.key === "arc"){ /* gas is USDC on Arc: keep a buffer */
+      usable = r.value > 50000n ? r.value - 50000n : 0n;
+      if (usable === 0n){ setStatus("Balance is too small to bridge and still pay Arc gas (keeping 0.05 USDC back).", "err"); return; }
+      setStatus("Max leaves 0.05 USDC behind for Arc gas fees.");
+    }
+    $("amount").value = formatUnits(usable);
+  }).catch(function(e){
+    if (e && e.code === 4001){
+      showSwitchPrompt(s);
+      setStatus("No problem — your wallet stayed on " + currentChainLabel() + ". Nothing was signed.", "err");
+    } else {
+      showBalError("Couldn't load your USDC balance on " + s.name +
+        ". Your funds are unaffected — tap Retry.", e.detail || errText(e));
+      setStatus("Could not read your balance. Nothing was signed.", "err");
+    }
+  });
+});
+
+/* ---------- ensure wallet chain (allowlist only) ---------- */
+function ensureChain(chain){
+  if (!provider || !account) return Promise.reject(new Error("Connect your wallet first."));
+  return provider.request({method:"eth_chainId"}).then(function(hex){
+    if (parseInt(hex,16) === chain.chainId) return null;
+    return provider.request({method:"wallet_switchEthereumChain", params:[{chainId:chain.hex}]})
+      .catch(function(e){
+        if (e && e.code === 4902){
+          return provider.request({method:"wallet_addEthereumChain", params:[{
+            chainId: chain.hex, chainName: chain.name, nativeCurrency: chain.native,
+            rpcUrls: chain.rpcs, blockExplorerUrls: [chain.explorer] }]});
+        }
+        throw e;
+      });
+  }).then(function(){
+    return provider.request({method:"eth_chainId"});
+  }).then(function(hex){
+    walletChainId = parseInt(hex,16); updateWalletUI();
+    if (walletChainId !== chain.chainId)
+      throw new Error("Wallet is on chain "+walletChainId+", not "+chain.name+" ("+chain.chainId+"). Aborted before signing — nothing was sent.");
+  });
+}
+function sendTx(chain, to, data){
+  /* Re-verify chain immediately before every signature request. */
+  return provider.request({method:"eth_chainId"}).then(function(hex){
+    if (parseInt(hex,16) !== chain.chainId)
+      throw new Error("Chain changed unexpectedly (now "+parseInt(hex,16)+"). Aborted before signing — nothing was sent.");
+    return provider.request({method:"eth_sendTransaction",
+      params:[{from:account, to:to, data:data, value:"0x0"}]});
+  }).then(function(hash){
+    if (!isTxHash(hash)) throw new Error("Wallet returned an invalid transaction hash.");
+    return hash;
+  });
+}
+$("addArcBtn").addEventListener("click", function(){
+  var p = provider || (wallets[0] && wallets[0].provider) || window.ethereum;
+  if (!p){ $("noWallet").className = "nowallet show"; return; }
+  var arc = chainByKey("arc");
+  p.request({method:"wallet_addEthereumChain", params:[{chainId:arc.hex, chainName:arc.name,
+    nativeCurrency:arc.native, rpcUrls:arc.rpcs, blockExplorerUrls:[arc.explorer]}]})
+    .then(function(){ setStatus("Arc Testnet added (or already present) in your wallet.", "ok"); })
+    .catch(function(e){ setStatus(friendlyError(e), "err"); });
+});
+
+/* ---------- review / confirm ---------- */
+function lockInputs(lock){
+  ["srcChain","dstChain","amount","recipient","swapBtn","maxBtn","reviewBtn","resumeBtn","resumeHash","resumeSrc","resumeDst"]
+    .forEach(function(id){ $(id).disabled = lock; });
+}
+$("reviewBtn").addEventListener("click", function(){
+  if (busy) return;
+  if (!account){ setStatus("Connect your wallet first.", "err"); $("connectBtn").focus(); return; }
+  var s = srcChain(), d = dstChain();
+  if (s.key === d.key){ setStatus("Source and destination must be different chains.", "err"); return; }
+  var raw = parseAmount($("amount").value);
+  if (raw === null){ setStatus("Enter a valid amount: greater than 0, at most 6 decimal places, no exponent notation.", "err"); return; }
+  var recip = $("recipient").value.trim() || account;
+  if (!isAddress(recip) || recip.toLowerCase() === ZERO_ADDR){ setStatus("Recipient must be a valid 0x address (40 hex characters), not the zero address.", "err"); return; }
+  setStatus("Checking your " + s.name + " balance…");
+  readSourceBalanceWithSwitch(s).then(function(r){
+    var b = r.value;
+    srcBalance = b; rememberBalance(s, account, r); $("srcBal").textContent = formatUnits(b)+" USDC (via "+r.via+")"; showBalError(null);
+    if (b < raw){ setStatus("Insufficient USDC on "+s.name+": you have "+formatUnits(b)+", tried to bridge "+formatUnits(raw)+". Get testnet USDC from the Circle faucet.", "err"); return; }
+    reviewed = { src:s, dst:d, raw:raw, recipient:recip };
+    var kv = $("confirmKv"); kv.textContent = "";
+    function row(k,v){ kv.appendChild(el("dt",k)); var dd=el("dd",v); kv.appendChild(dd); return dd; }
+    row("From", s.name+" (chain ID "+s.chainId+", CCTP domain "+s.domain+")");
+    row("To", d.name+" (chain ID "+d.chainId+", CCTP domain "+d.domain+")");
+    row("Amount burned", formatUnits(raw)+" USDC");
+    row("You receive", formatUnits(raw)+" USDC (standard transfer, protocol fee 0; you still pay gas on both chains)");
+    var r = row("Recipient", recip); r.className = "mono"; r.style.fontSize = "13px";
+    var tm = row("Burn contract", "TokenMessengerV2 "+TOKEN_MESSENGER); tm.className="mono"; tm.style.fontSize="12.5px";
+    row("Approval", "Exactly "+formatUnits(raw)+" USDC to TokenMessengerV2 (never unlimited), only if current allowance is lower");
+    $("confirmPanel").className = "confirm show";
+    setStatus("Review the details, then confirm. Nothing is signed until you click Confirm.");
+    $("confirmBtn").focus();
+  }).catch(function(e){
+    if (e && e.code === 4001){
+      showSwitchPrompt(s);
+      setStatus("No problem — your wallet stayed on "+currentChainLabel()+". Switch to "+s.name+" to load your balance, then review again. Nothing was signed.", "err");
+    } else {
+      showBalError("Couldn't load your USDC balance on "+s.name+". Your funds are unaffected — tap Retry.", e.detail || errText(e));
+      setStatus("Could not verify your "+s.name+" balance. Nothing was signed. Tap Retry balances, then review again.", "err");
+    }
+  });
+});
+$("cancelConfirm").addEventListener("click", function(){
+  reviewed = null; $("confirmPanel").className = "confirm"; setStatus("Back to editing — nothing was signed.");
+});
+
+/* ---------- execute: approve -> burn -> attest ---------- */
+$("confirmBtn").addEventListener("click", function(){
+  if (busy || !reviewed) return;
+  var plan = reviewed; reviewed = null; $("confirmPanel").className = "confirm";
+  busy = true; lockInputs(true); resetSteps(); attestation = null;
+  var s = plan.src, d = plan.dst;
+  setStep("approve","active");
+  setStatus("Switching your wallet to "+s.name+"…");
+  ensureChain(s).then(function(){
+    /* wallet is now on the source chain, so this reads via the wallet
+       provider itself — it works even if every public RPC fetch is blocked */
+    setStatus("Reading current USDC allowance on "+s.name+" through your wallet…");
+    return readAllowance(s, account);
+  }).then(function(r){
+    if (r.value >= plan.raw){ setStep("approve","done"); setStatus("Existing allowance covers this amount — no approval needed."); return null; }
+    setStatus("Approve exactly "+formatUnits(plan.raw)+" USDC in your wallet (step 1 of 4)…");
+    return sendTx(s, s.usdc, SEL.approve + encAddr(TOKEN_MESSENGER) + encUint(plan.raw))
+      .then(function(hash){ logTx("Approve", s, hash); setStatus("Approval sent — waiting for confirmation…"); return waitReceipt(s, hash); })
+      .then(function(){ setStep("approve","done"); });
+  }).then(function(){
+    setStep("burn","active");
+    setStatus("Now confirm the burn in your wallet (step 2 of 4). This is irreversible: "+formatUnits(plan.raw)+" USDC will be burned on "+s.name+" and minted to "+plan.recipient+" on "+d.name+".");
+    var data = SEL.depositForBurn + encUint(plan.raw) + encUint(d.domain) +
+               encBytes32FromAddr(plan.recipient) + encAddr(s.usdc) +
+               pad32("") /* destinationCaller = bytes32(0): anyone may relay, funds still go to recipient */ +
+               encUint(0) /* maxFee: standard transfer, no fee */ +
+               encUint(2000); /* minFinalityThreshold: standard/finalized */
+    return ensureChain(s).then(function(){ return sendTx(s, TOKEN_MESSENGER, data); });
+  }).then(function(burnHash){
+    logTx("Burn", s, burnHash);
+    pending = { srcKey:s.key, dstKey:d.key, amountRaw:plan.raw.toString(), recipient:plan.recipient, burnHash:burnHash };
+    savePending(); forgetBalance(s, account);
+    setStep("burn","done"); setStep("attest","active");
+    $("resetBtn").style.display = ""; $("checkAttestBtn").style.display = "";
+    busy = false;
+    setStatus("Burn sent. Waiting for it to confirm, then Circle attestation begins. Keep this tab open if you can — if you close it, reopening this page (or Resume below) picks up from the saved burn hash.");
+    return waitReceipt(s, burnHash);
+  }).then(function(){
+    refreshBalances();
+    startAttestationPolling();
+  }).catch(function(e){
+    busy = false;
+    if (!pending){ lockInputs(false); resetSteps(); refreshBalances(); }
+    setStatus(friendlyError(e), "err");
+  });
+});
+
+/* ---------- attestation polling ---------- */
+function savePending(){
+  try { if (pending) localStorage.setItem(STORE_KEY, JSON.stringify(pending)); else localStorage.removeItem(STORE_KEY); } catch(e){}
+}
+function loadPending(){
+  try {
+    var raw = localStorage.getItem(STORE_KEY); if (!raw) return null;
+    var p = JSON.parse(raw);
+    if (p && chainByKey(p.srcKey) && chainByKey(p.dstKey) && p.srcKey !== p.dstKey && isTxHash(p.burnHash)) return p;
+  } catch(e){}
+  return null;
+}
+function validateAttestation(msgHex, attHex, src, dst){
+  if (!isHex(msgHex) || !isHex(attHex)) return "Attestation response was not valid hex — refusing to mint.";
+  var bytes = msgHex.slice(2);
+  if (bytes.length < 24) return "Attestation message too short — refusing to mint.";
+  var srcDomain = parseInt(bytes.slice(8,16), 16), dstDomain = parseInt(bytes.slice(16,24), 16);
+  if (srcDomain !== src.domain || dstDomain !== dst.domain)
+    return "Attestation is for CCTP domains "+srcDomain+" → "+dstDomain+", not "+src.name+" → "+dst.name+". Refusing to mint — check the burn hash and selected chains.";
+  /* CCTP V2 burn message: 148-byte header, then body with mintRecipient at
+     byte 184 and amount at byte 216. When this page knows the burn it made,
+     the attested recipient/amount must match it exactly. */
+  if (pending && pending.recipient && bytes.length >= 248*2){
+    var mintRecipient = "0x" + bytes.slice(184*2+24, 216*2);
+    if (mintRecipient.toLowerCase() !== pending.recipient.toLowerCase())
+      return "Attestation mints to "+mintRecipient+", not your recipient "+pending.recipient+". Refusing to mint.";
+    if (pending.amountRaw){
+      var amt = BigInt("0x" + bytes.slice(216*2, 248*2));
+      if (amt !== BigInt(pending.amountRaw))
+        return "Attestation amount ("+formatUnits(amt)+" USDC) does not match your burn ("+formatUnits(BigInt(pending.amountRaw))+" USDC). Refusing to mint.";
+    }
+  }
+  return null;
+}
+function irisUrl(){
+  var s = chainByKey(pending.srcKey);
+  return IRIS + "/v2/messages/" + s.domain + "?transactionHash=" + pending.burnHash;
+}
+function showManualAttest(show){
+  $("manualAttest").className = "manual" + (show ? " show" : "");
+  if (show && pending) $("irisLink").href = irisUrl();
+}
+function acceptAttestation(message, att, via){
+  var s = chainByKey(pending.srcKey), d = chainByKey(pending.dstKey);
+  var err = validateAttestation(message, att, s, d);
+  if (err){ setStatus(err, "err"); return false; }
+  attestation = { message:message, attestation:att };
+  stopPolling(); setStep("attest","done"); setStep("mint","active");
+  $("mintBtn").style.display = ""; $("checkAttestBtn").style.display = "none";
+  $("mintBtn").textContent = "Mint on " + d.name;
+  setStatus("Circle attestation received ("+via+"). Connect the wallet that will pay "+d.name+" gas (the USDC still goes to the original recipient), then click Mint and sign (step 4 of 4).", "ok");
+  return true;
+}
+function pollOnce(){
+  if (!pending) return;
+  var s = chainByKey(pending.srcKey), d = chainByKey(pending.dstKey);
+  pollCount++;
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : null;
+  fetch(irisUrl(), { signal: ctrl ? ctrl.signal : undefined })
+    .then(function(r){
+      if (timer) clearTimeout(timer);
+      if (r.status === 404) throw {pending:true};
+      if (r.status === 429) throw {rate:true};
+      if (!r.ok) throw new Error("Attestation API HTTP "+r.status);
+      return r.json();
+    }, function(e){ if (timer) clearTimeout(timer); throw {network:true, cause:e}; })
+    .then(function(j){
+      var m = j && j.messages && j.messages[0];
+      if (!m || m.status !== "complete") throw {pending:true, status:m && m.status};
+      pollNetErrors = 0;
+      if (!acceptAttestation(m.message, m.attestation, "fetched from Circle")) stopPolling();
+    })
+    .catch(function(e){
+      if (!pending || attestation) return;
+      if (e && e.rate){ pollDelay = Math.min(pollDelay*2, 60000); }
+      else if (!(e && e.pending)){ pollDelay = Math.min(Math.max(pollDelay,10000)*1.5, 60000); }
+      var waitNote = s.key === "eth" ? " Ethereum Sepolia standard transfers typically take ~15–20 minutes." : " This usually takes a few minutes.";
+      if (e && e.network){
+        pollNetErrors++;
+        showManualAttest(true);
+        setStatus("This browser couldn't reach Circle's attestation API automatically (attempt #"+pollNetErrors+"). " +
+          "Use \u201COpen Circle attestation\u201D below: open the link, wait until it shows status complete, copy the whole page, and paste it here. " +
+          "Automatic checking keeps retrying too. Your burn is safe; hash "+pending.burnHash, "err");
+      } else if (e && e.pending){
+        pollNetErrors = 0;
+        setStatus("Waiting for Circle attestation (check #"+pollCount+")."+waitNote+" You can safely leave and resume later with burn hash "+pending.burnHash);
+      } else {
+        setStatus("Attestation check hit a problem. Retrying automatically; the manual option below also works. Burn hash "+pending.burnHash, "err");
+        showManualAttest(true);
+      }
+      pollTimer = setTimeout(pollOnce, pollDelay);
+    });
+}
+function startAttestationPolling(){
+  stopPolling(); pollCount = 0; pollDelay = 10000; pollNetErrors = 0;
+  $("manualJson").value = ""; $("manualAtt").value = "";
+  showManualAttest(true);
+  pollOnce();
+}
+function useManualAttestation(auto){
+  if (!pending){ if (!auto) setStatus("No pending transfer to attach an attestation to.", "err"); return; }
+  var raw = $("manualJson").value.trim(), att = $("manualAtt").value.trim();
+  if (!raw && !att){ if (!auto) setStatus("Paste Circle's attestation response in the first box.", "err"); return; }
+  var message = null, parsedStatus = null;
+  try {
+    var j = JSON.parse(raw);
+    var m = j && j.messages && j.messages[0];
+    if (m){ message = m.message; att = att || m.attestation; parsedStatus = m.status; }
+  } catch(e){ /* not JSON: treat as message hex */ }
+  if (!message) message = raw;
+  if (parsedStatus && parsedStatus !== "complete"){
+    setStatus("That attestation isn't complete yet (status: "+parsedStatus+"). Wait, refresh the Circle tab, then copy and paste it again.", "err");
+    return;
+  }
+  if (!isHex(message) || !isHex(att)){
+    if (auto && isHex(message) && !att)
+      setStatus("Message pasted. Now paste the attestation hex in the second box — or paste the whole Circle JSON in the first box instead.");
+    else if (auto)
+      setStatus("That paste doesn't look like Circle's attestation yet. Copy the whole page text from the \u201COpen Circle attestation\u201D link and paste it in the first box.", "err");
+    else
+      setStatus("Couldn't find a valid message + attestation in what you pasted. Paste the whole JSON from the Circle link, or message hex in the first box and attestation hex in the second.", "err");
+    return;
+  }
+  acceptAttestation(message, att, "pasted manually");
+}
+$("manualUseBtn").addEventListener("click", function(){ useManualAttestation(false); });
+["manualJson","manualAtt"].forEach(function(id){
+  $(id).addEventListener("paste", function(){ setTimeout(function(){ useManualAttestation(true); }, 0); });
+});
+function stopPolling(){ if (pollTimer){ clearTimeout(pollTimer); pollTimer = null; } }
+$("checkAttestBtn").addEventListener("click", function(){
+  if (!pending || attestation) return;
+  stopPolling(); pollDelay = 10000; pollOnce();
+});
+
+/* ---------- mint ---------- */
+$("mintBtn").addEventListener("click", function(){
+  if (busy || !pending || !attestation) return;
+  if (!account){ setStatus("Connect your wallet first — it signs the mint and pays destination gas.", "err"); $("connectBtn").focus(); return; }
+  var d = chainByKey(pending.dstKey);
+  busy = true; $("mintBtn").disabled = true;
+  setStatus("Switching your wallet to "+d.name+" for the mint…");
+  ensureChain(d).then(function(){
+    setStatus("Confirm the mint in your wallet (step 4 of 4): receiveMessage on MessageTransmitterV2 "+shortAddr(MESSAGE_TRANSMITTER)+".");
+    return sendTx(d, MESSAGE_TRANSMITTER, encodeReceiveMessage(attestation.message, attestation.attestation));
+  }).then(function(hash){
+    logTx("Mint", d, hash);
+    setStatus("Mint sent — waiting for confirmation on "+d.name+"…");
+    return waitReceipt(d, hash);
+  }).then(function(){
+    setStep("mint","done");
+    var amt = pending.amountRaw ? formatUnits(BigInt(pending.amountRaw))+" USDC" : "Your USDC";
+    setStatus("Done — "+amt+" minted on "+d.name+". Check the recipient balance on the explorer link above.", "ok");
+    pending = null; attestation = null; savePending();
+    $("mintBtn").style.display = "none"; $("mintBtn").disabled = false; $("resetBtn").style.display = "none"; $("checkAttestBtn").style.display = "none"; showManualAttest(false);
+    lockInputs(false); busy = false; sourcePromptSuppressed = true; refreshBalances();
+  }).catch(function(e){
+    busy = false; $("mintBtn").disabled = false;
+    setStatus(friendlyError(e)+" Your attestation is kept — you can retry the mint manually; it is never resubmitted automatically.", "err");
+  });
+});
+
+/* ---------- resume / reset ---------- */
+function beginResume(p, note){
+  pending = p; attestation = null; savePending();
+  $("srcChain").value = p.srcKey; $("dstChain").value = p.dstKey; syncRoute("src", false);
+  lockInputs(true); resetSteps();
+  setStep("approve","done"); setStep("burn","done"); setStep("attest","active");
+  $("resetBtn").style.display = ""; $("checkAttestBtn").style.display = ""; $("mintBtn").style.display = "none";
+  logTx("Burn (resumed)", chainByKey(p.srcKey), p.burnHash);
+  setStatus(note);
+  startAttestationPolling();
+}
+$("resumeBtn").addEventListener("click", function(){
+  if (busy || pending) return;
+  var hash = $("resumeHash").value.trim(), s = $("resumeSrc").value, d = $("resumeDst").value;
+  if (!isTxHash(hash)){ setStatus("Paste a valid burn transaction hash (0x + 64 hex characters).", "err"); return; }
+  if (s === d){ setStatus("Burn chain and mint chain must be different.", "err"); return; }
+  beginResume({srcKey:s, dstKey:d, amountRaw:null, recipient:null, burnHash:hash},
+    "Resuming: checking Circle attestation for that burn…");
+});
+$("resetBtn").addEventListener("click", function(){
+  if (pending && !resetArmed){
+    resetArmed = true;
+    $("resetBtn").textContent = "Click again to stop tracking (save the burn hash first!)";
+    setStatus("Resetting only forgets this page's tracking — a completed burn stays valid and can be resumed anytime with its hash: "+pending.burnHash);
+    setTimeout(function(){ resetArmed=false; $("resetBtn").textContent="Reset / start over"; }, 6000);
+    return;
+  }
+  resetArmed = false; $("resetBtn").textContent = "Reset / start over";
+  stopPolling(); pending = null; attestation = null; savePending();
+  $("mintBtn").style.display="none"; $("resetBtn").style.display="none"; $("checkAttestBtn").style.display="none"; showManualAttest(false);
+  lockInputs(false); resetSteps(); setStatus("Cleared. You can start a new transfer."); refreshBalances();
+});
+
+/* ---------- pinned-contract reference lists ---------- */
+(function(){
+  var cl = $("contractList");
+  [["TokenMessengerV2", TOKEN_MESSENGER], ["MessageTransmitterV2", MESSAGE_TRANSMITTER]].forEach(function(pair){
+    var div = el("div");
+    div.appendChild(el("span", pair[0]+": "));
+    var a = el("a", pair[1]); a.href = chainByKey("arc").explorer+"/address/"+pair[1];
+    a.target="_blank"; a.rel="noopener noreferrer"; a.title="View on Arc explorer";
+    div.appendChild(a); cl.appendChild(div);
+  });
+  var ul = $("usdcList");
+  CHAINS.forEach(function(c){
+    var div = el("div");
+    div.appendChild(el("span", c.name+": "));
+    var a = el("a", c.usdc); a.href = c.explorer+"/address/"+c.usdc;
+    a.target="_blank"; a.rel="noopener noreferrer";
+    div.appendChild(a); ul.appendChild(div);
+  });
+})();
+
+/* ---------- init ---------- */
+syncRoute("src", false); updateWalletUI();
+var saved = loadPending();
+if (saved){
+  beginResume(saved, "Found a pending transfer from before ("+chainByKey(saved.srcKey).name+" → "+chainByKey(saved.dstKey).name+"). Checking its attestation — connect your wallet when it's time to mint, or Reset to start over.");
+}
+</script>
+</body>
+</html>
